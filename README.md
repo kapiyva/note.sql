@@ -80,9 +80,14 @@ updated_at TEXT NOT NULL     -- UTC timestamp (Convention 4)
 
 How note tables are used is up to you. For Zettelkasten, for example, a single note table with links managed in a separate table is valid, as is a separate note table for each note type (literature note, permanent note, etc.).
 
-### 2. Property Tables
+### 2. Properties
 
-A property table holds the vocabulary of values a note can carry — tags, statuses, moods. Any table that has at least the following columns is a property table.
+A note can reference rows of other tables as its values. Such a reference is a property. It points at one of two kinds of table:
+
+- A property table — holds the vocabulary of values, such as tags, statuses, or moods.
+- A note table — takes other notes as values. A property that references a note table is a relation.
+
+Any table that has at least the following columns is a property table.
 
 ```sql
 id    TEXT PRIMARY KEY  -- UUID recommended
@@ -91,12 +96,14 @@ label TEXT NOT NULL     -- human-readable display value
 
 `label` is the row's human-readable display value — the one string that even a tool unaware of the format can always show for the row (the tag text, a status name).
 
-A note references a property in one of two ways:
+A table that matches the shapes of both a note table and a property table is treated as a note table.
 
-- Single-value — the note table holds a reference column to the property table (e.g. `status_id TEXT REFERENCES todo_status(id) ON DELETE SET NULL`). Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
-- Multi-value — a junction table holds one reference column to the note table and one to the property table (e.g. `todo_task_tag(task_id, tag_id)`). Each note carries any number of values.
+A note references its target in one of two ways:
 
-In both patterns, references are declared per Convention 3. This is what lets even a tool unaware of the format discover properties mechanically: find the tables shaped `id` + `label`, then follow the reference columns declared to point at them — directly from a note table, or through a junction table.
+- Single-value — the note table holds a reference column to the target (e.g. `status_id TEXT REFERENCES todo_status(id) ON DELETE SET NULL`). Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
+- Multi-value — a junction table holds one reference column to the note table and one to the target (e.g. `todo_task_tag(task_id, tag_id)`). Each note carries any number of values. For a relation, both reference columns may point at the same note table.
+
+In both patterns, references are declared per Convention 3. This is what lets even a tool unaware of the format discover properties mechanically: find the property tables and note tables, then follow the reference columns declared to point at them — directly from a note table, or through a junction table.
 
 note.sql implies no uniqueness beyond the primary key. Add constraints that match your semantics — e.g. `UNIQUE` on `label` where the vocabulary should not repeat, or a primary key of `(task_id, tag_id)` on a junction table where a note carries each tag at most once.
 
