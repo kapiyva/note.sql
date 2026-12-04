@@ -37,10 +37,10 @@ The conventions are divided into two parts: data conventions and published-forma
 The data conventions apply to every note and property in a note.sql file.
 
 1. A note table has `id`, `title`, `body`, `created_at`, and `updated_at` (Convention 1)
-2. A property table has `id` and `label` (Convention 2)
-3. A reference to a note or a property declares `REFERENCES` and `ON DELETE` (Convention 3)
+2. A choice table has `id` and `label` (Convention 2)
+3. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
 4. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
-5. On note tables, property tables, and junction tables, a column not defined by note.sql is nullable or has a `DEFAULT` (Convention 5)
+5. On note tables, choice tables, and junction tables, a column not defined by note.sql is nullable or has a `DEFAULT` (Convention 5)
 
 You may publish a format you create. A format you publish must satisfy the following published-format conventions in addition to the data conventions.
 
@@ -82,12 +82,13 @@ How note tables are used is up to you. For Zettelkasten, for example, a single n
 
 ### 2. Properties
 
-A note can reference rows of other tables as its values. Such a reference is a property. It points at one of two kinds of table:
+Every item of a note other than `id`, `title`, `body`, `created_at`, and `updated_at` on the note table is a property. A property is one of three kinds:
 
-- A property table — holds the vocabulary of values, such as tags, statuses, or moods.
-- A note table — takes other notes as values. A property that references a note table is a relation.
+- A value — held directly in a column of the note table (text, a number, a timestamp, and so on).
+- A choice — references a row of a choice table. A choice table holds the vocabulary of values, such as tags, statuses, or moods.
+- A relation — references a row of a note table, that is, another note.
 
-Any table that has at least the following columns is a property table.
+Any table that has at least the following columns is a choice table.
 
 ```sql
 id    TEXT PRIMARY KEY  -- UUID recommended
@@ -96,22 +97,22 @@ label TEXT NOT NULL     -- human-readable display value
 
 `label` is the row's human-readable display value — the one string that even a tool unaware of the format can always show for the row (the tag text, a status name).
 
-A table that matches the shapes of both a note table and a property table is treated as a note table.
+A table that matches the shapes of both a note table and a choice table is treated as a note table.
 
-A note references its target in one of two ways:
+A choice or a relation references its target in one of two ways:
 
 - Single-value — the note table holds a reference column to the target (e.g. `status_id TEXT REFERENCES todo_status(id) ON DELETE SET NULL`). Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
 - Multi-value — a junction table holds one reference column to the note table and one to the target (e.g. `todo_task_tag(task_id, tag_id)`). Each note carries any number of values. For a relation, both reference columns may point at the same note table.
 
-In both patterns, references are declared per Convention 3. This is what lets even a tool unaware of the format discover properties mechanically: find the property tables and note tables, then follow the reference columns declared to point at them — directly from a note table, or through a junction table.
+In both patterns, references are declared per Convention 3. This is what lets even a tool unaware of the format discover properties mechanically: find the choice tables and note tables, then follow the reference columns declared to point at them — directly from a note table, or through a junction table.
 
 note.sql implies no uniqueness beyond the primary key. Add constraints that match your semantics — e.g. `UNIQUE` on `label` where the vocabulary should not repeat, or a primary key of `(task_id, tag_id)` on a junction table where a note carries each tag at most once.
 
-Tables that do not match the shapes of Conventions 1 and 2 are neither note tables nor property tables. Apart from Convention 3, note.sql places no restrictions on them.
+Tables that do not match the shapes of Conventions 1 and 2 are neither note tables nor choice tables. Apart from Convention 3, note.sql places no restrictions on them.
 
 ### 3. Declared References
 
-Any column, in any table, that references a note table or a property table must declare both:
+Any column, in any table, that references a note table or a choice table must declare both:
 
 - its target, with `REFERENCES`
 - what should happen when the referenced row is deleted, with `ON DELETE` (`CASCADE`, `SET NULL`, `SET DEFAULT`, `RESTRICT`, ...)
@@ -129,7 +130,7 @@ Anything that modifies the database must respect the declared intent: when it de
 
 ### 4. Timestamps and Dates
 
-On note tables, property tables, and the junction tables of Convention 2, a column whose name ends in `_at` holds a timestamp, and one whose name ends in `_date` holds a date. A column that holds a timestamp or a date must be named with one of these suffixes and store its value in the following fixed-width form.
+On note tables, choice tables, and the junction tables of Convention 2, a column whose name ends in `_at` holds a timestamp, and one whose name ends in `_date` holds a date. A column that holds a timestamp or a date must be named with one of these suffixes and store its value in the following fixed-width form.
 
 | Suffix | Meaning | Form | Example |
 |---|---|---|---|
@@ -141,11 +142,11 @@ The width is fixed so that string order matches chronological order. In SQLite, 
 `created_at` and `updated_at` on note tables follow this convention too.
 
 - `created_at` is when the note was created.
-- `updated_at` is when the note's content, or the properties assigned to it (single-value or multi-value), last changed. Changing a vocabulary entry itself (such as a property table's `label`) does not change `updated_at` on the notes that carry it.
+- `updated_at` is when the note's title, body, or property values (including multi-value choices and relations) last changed. Changing a vocabulary entry itself (such as a choice table's `label`) does not change `updated_at` on the notes that carry it.
 
 ### 5. Extensibility
 
-- On note tables, property tables, and the junction tables of Convention 2, columns beyond those specified by note.sql must be nullable or carry a `DEFAULT`, so that a tool knowing only the note.sql-defined columns can still insert a valid row
+- On note tables, choice tables, and the junction tables of Convention 2, columns beyond those specified by note.sql must be nullable or carry a `DEFAULT`, so that a tool knowing only the note.sql-defined columns can still insert a valid row
 - Anything not defined by note.sql is up to you
 
 ---
