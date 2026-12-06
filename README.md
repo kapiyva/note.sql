@@ -85,29 +85,47 @@ How note tables are used is up to you. For Zettelkasten, for example, a single n
 
 Every item of a note other than `id`, `title`, `body`, `created_at`, and `updated_at` on the note table is a property. A property is one of three kinds:
 
-- A value — held directly in a column of the note table (text, a number, a timestamp, and so on).
-- A choice — references a row of a choice table. A choice table holds the vocabulary of values, such as tags, statuses, or moods.
-- A relation — references a row of a note table, that is, another note.
+| Kind | How the value is held |
+|---|---|
+| Value | Directly, in a column of the note table (text, a number, a timestamp, and so on) |
+| Choice | As a reference to a row of a choice table |
+| Relation | As a reference to a row of a note table, that is, another note |
 
-Any table that has at least the following columns is a choice table.
+#### Choice Tables
+
+A choice table holds the vocabulary of values, such as tags, statuses, or moods. Any table that has at least the following columns is a choice table.
 
 ```sql
 id    TEXT PRIMARY KEY  -- UUID recommended
 label TEXT NOT NULL     -- human-readable display value
 ```
 
-`label` is the row's human-readable display value — the one string that even a tool unaware of the format can always show for the row (the tag text, a status name).
+`label` is the one string that even a tool unaware of the format can always show for the row (the tag text, a status name).
 
 A table that matches the shapes of both a note table and a choice table is treated as a note table.
 
-A choice or a relation references its target in one of two ways:
+#### How References Are Held
 
-- Single-value — the note table holds a reference column to the target (e.g. `status TEXT REFERENCES todo_status(id) ON DELETE SET NULL`). Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
-- Multi-value — a junction table holds one reference column to the note table and one to the target (e.g. `todo_task_tag(task, tag)`). Each note carries any number of values. For a relation, both reference columns may point at the same note table.
+A choice or a relation is held in one of two ways. References are declared per Convention 3.
 
-In both patterns, references are declared per Convention 3. This is what lets even a tool unaware of the format discover properties mechanically: find the choice tables and note tables, then follow the reference columns declared to point at them — directly from a note table, or through a junction table.
+- Single-value — the note table holds a reference column. Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
+  e.g. on `todo_task`: `status TEXT REFERENCES todo_status(id) ON DELETE SET NULL`
+- Multi-value — a junction table holds one reference column to the note table and one to the target. Each note carries any number of values. For a relation, both reference columns may point at the same note table.
+  e.g. `todo_task_tag(task, tag)`
 
-A property's name is the name of the column that holds or points at its value. For a value property or a single-value reference, it is the name of the column in the note table. For a multi-value reference, it is the name of the column in the junction table that points at the target. In a junction table that links two note tables, each note's property is named after the column that points at the other side. A property's name must be unique within its note table.
+#### Property Names
+
+A property's name is the name of the column that holds or points at its value. A property's name must be unique within its note table.
+
+| Property | Column that gives the name | Example |
+|---|---|---|
+| Value | The column of the note table | `todo_task.due_at` → `due_at` |
+| Single-value choice or relation | The reference column of the note table | `todo_task.status` → `status` |
+| Multi-value choice or relation | The column of the junction table that points at the target | `todo_task_tag.tag` → `tag` |
+
+A junction table that links two note tables gives a property to the notes on both ends. On each side, the property is named after the column that points at the other side. For example, `todo_task_entry(task, entry)` gives tasks the property `entry` and diary entries the property `task`.
+
+#### Other Rules
 
 note.sql implies no uniqueness beyond the primary key. Add constraints that match your semantics — e.g. `UNIQUE` on `label` where the vocabulary should not repeat, or a primary key of `(task, tag)` on a junction table where a note carries each tag at most once.
 
