@@ -38,15 +38,16 @@ The data conventions apply to every note and property in a note.sql file.
 
 1. A note table has `id`, `title`, `body`, `created_at`, and `updated_at` (Convention 1)
 2. A choice table has `id` and `label` (Convention 2)
-3. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
-4. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
-5. On note tables, choice tables, and junction tables, a column not defined by note.sql is nullable or has a `DEFAULT` (Convention 5)
+3. A property's name (the name of the column that holds or points at its value) is unique within its note table (Convention 2)
+4. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
+5. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
+6. On note tables, choice tables, and junction tables, a column not defined by note.sql is nullable or has a `DEFAULT` (Convention 5)
 
 You may publish a format you create. A format you publish must satisfy the following published-format conventions in addition to the data conventions.
 
-6. Has at least one note table (Convention 6)
-7. References only tables of the same format (Convention 6)
-8. Prefixes its table and view names with the format name (Convention 7)
+7. Has at least one note table (Convention 6)
+8. References only tables of the same format (Convention 6)
+9. Prefixes its table and view names with the format name (Convention 7)
 
 The smallest format satisfies the conventions with this single table.
 
@@ -101,12 +102,14 @@ A table that matches the shapes of both a note table and a choice table is treat
 
 A choice or a relation references its target in one of two ways:
 
-- Single-value — the note table holds a reference column to the target (e.g. `status_id TEXT REFERENCES todo_status(id) ON DELETE SET NULL`). Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
-- Multi-value — a junction table holds one reference column to the note table and one to the target (e.g. `todo_task_tag(task_id, tag_id)`). Each note carries any number of values. For a relation, both reference columns may point at the same note table.
+- Single-value — the note table holds a reference column to the target (e.g. `status TEXT REFERENCES todo_status(id) ON DELETE SET NULL`). Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
+- Multi-value — a junction table holds one reference column to the note table and one to the target (e.g. `todo_task_tag(task, tag)`). Each note carries any number of values. For a relation, both reference columns may point at the same note table.
 
 In both patterns, references are declared per Convention 3. This is what lets even a tool unaware of the format discover properties mechanically: find the choice tables and note tables, then follow the reference columns declared to point at them — directly from a note table, or through a junction table.
 
-note.sql implies no uniqueness beyond the primary key. Add constraints that match your semantics — e.g. `UNIQUE` on `label` where the vocabulary should not repeat, or a primary key of `(task_id, tag_id)` on a junction table where a note carries each tag at most once.
+A property's name is the name of the column that holds or points at its value. For a value property or a single-value reference, it is the name of the column in the note table. For a multi-value reference, it is the name of the column in the junction table that points at the target. In a junction table that links two note tables, each note's property is named after the column that points at the other side. A property's name must be unique within its note table.
+
+note.sql implies no uniqueness beyond the primary key. Add constraints that match your semantics — e.g. `UNIQUE` on `label` where the vocabulary should not repeat, or a primary key of `(task, tag)` on a junction table where a note carries each tag at most once.
 
 Tables that do not match the shapes of Conventions 1 and 2 are neither note tables nor choice tables. Apart from Convention 3, note.sql places no restrictions on them.
 
@@ -119,11 +122,11 @@ Any column, in any table, that references a note table or a choice table must de
 
 ```sql
 -- Junction table: when a note or a tag is deleted, so is the link between them
-task_id TEXT NOT NULL REFERENCES todo_task(id) ON DELETE CASCADE,
-tag_id  TEXT NOT NULL REFERENCES todo_tag(id)  ON DELETE CASCADE,
+task TEXT NOT NULL REFERENCES todo_task(id) ON DELETE CASCADE,
+tag  TEXT NOT NULL REFERENCES todo_tag(id)  ON DELETE CASCADE,
 
 -- Single-value: when a status is deleted, the task goes back to having none
-status_id TEXT REFERENCES todo_status(id) ON DELETE SET NULL
+status TEXT REFERENCES todo_status(id) ON DELETE SET NULL
 ```
 
 Anything that modifies the database must respect the declared intent: when it deletes a referenced row, the result must be what is declared. How it achieves this — through the database's foreign key enforcement or by handling it itself — is not prescribed.
@@ -173,7 +176,7 @@ Table names and view names must be prefixed with the format name. Because SQL id
 To keep names consistent, the following style is recommended.
 
 - The part after the prefix uses the singular form (e.g. `..._note`, `..._task`, `..._tag` — not `..._notes`).
-- A reference column is named after the table it points to: the referenced table's singular name with the format prefix removed, plus `_id` (`todo_task` → `task_id`, `todo_tag` → `tag_id`, `diary_entry` → `entry_id`).
+- A reference column carries no suffix such as `_id`; name it as the property should be shown (Convention 2), e.g. `status` on `todo_task`, or `task` and `tag` in the junction table `todo_task_tag`.
 
 ### 8. Re-applicable format.sql
 
