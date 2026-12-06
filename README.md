@@ -38,7 +38,7 @@ The data conventions apply to every note and property in a note.sql file.
 
 1. A note table has `id`, `title`, `body`, `created_at`, and `updated_at` (Convention 1)
 2. A choice table has `id` and `label` (Convention 2)
-3. A property's name (the name of the column that holds or points at its value) is unique within its note table (Convention 2)
+3. A property's name (the name of the column that records its value or its target) is unique within its note table (Convention 2)
 4. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
 5. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
 6. On note tables, choice tables, and junction tables, a column not defined by note.sql is nullable or has a `DEFAULT` (Convention 5)
@@ -115,15 +115,15 @@ A choice or a relation is held in one of two ways. References are declared per C
 
 #### Property Names
 
-A property's name is the name of the column that holds or points at its value. A property's name must be unique within its note table.
+A property's name is the name of the column that records its value, or the column that records its target. A property's name must be unique within its note table.
 
 | Property | Column that gives the name | Example |
 |---|---|---|
-| Value | The column of the note table | `todo_task.due_at` → `due_at` |
-| Single-value choice or relation | The reference column of the note table | `todo_task.status` → `status` |
-| Multi-value choice or relation | The column of the junction table that points at the target | `todo_task_tag.tag` → `tag` |
+| Value | The column of the note table that records the value | `todo_task.due_at` → `due_at` |
+| Single-value choice or relation | The column of the note table that records the target | `todo_task.status` → `status` |
+| Multi-value choice or relation | The column of the junction table that records the target | `todo_task_tag.tag` → `tag` |
 
-A junction table that links two note tables gives a property to the notes on both ends. On each side, the property is named after the column that points at the other side. For example, `todo_task_entry(task, entry)` gives tasks the property `entry` and diary entries the property `task`.
+A junction table that links two note tables gives a property to the notes on both ends. On each side, the property is named after the column that records the note on the other side. For example, `todo_task_entry(task, entry)` gives tasks the property `entry` and diary entries the property `task`.
 
 #### Other Rules
 
