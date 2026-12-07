@@ -109,16 +109,19 @@ A table that matches the shapes of both a note table and a choice table is treat
 
 A choice or a relation records its target in a column. This column is called a reference column. A reference column declares its target per Convention 3. Reference columns are held in one of two ways:
 
-- Single-value — the note table holds the reference column. Each note has zero or one value.
+- Single-value — the note table holds the reference column. Each note has zero or one value. A single-value reference column must be nullable and must not have a `DEFAULT`. A missing value is always NULL. A `DEFAULT` that points at a particular row would point at nothing once that row is deleted.
+
   e.g. on `todo_task`: `status TEXT REFERENCES todo_status(id) ON DELETE SET NULL`
 
-  A single-value reference column must be nullable and must not have a `DEFAULT`. A missing value is always NULL. A `DEFAULT` that points at a particular row would point at nothing once that row is deleted.
 - Multi-value — a separate table records each pair of a note and a target, one pair per row. This table is called a junction table. A junction table holds one reference column that points at the note and one that points at the choice or the other note. Each note can have any number of values.
+
   e.g. `todo_task_tag(task, tag)`
 
 #### Property Names
 
 A property's name is the name of the column that records it. For a value, that is its column; for a choice or a relation, its reference column. The name is used as is, without any change.
+
+Within one note table, no two properties may share a name, including properties that come from junction tables.
 
 | Property | Column that gives the name | Example |
 |---|---|---|
@@ -126,13 +129,11 @@ A property's name is the name of the column that records it. For a value, that i
 | Single-value choice or relation | The reference column of the note table | `todo_task.status` → `status` |
 | Multi-value choice or relation | The reference column of the junction table that points at the other side (the choice or the other note) | `todo_task_tag.tag` → `tag` |
 
-Linking two note tables with a junction table gives a property to the notes on each side. The property is named after the reference column that points at the note on the other side. For example, `todo_task_project(task, project)` gives tasks the property `project` and projects the property `task`. When a junction table links a note table to itself, each note gets two properties. For example, `todo_task_link(task, related)` gives every task the two properties `related` and `task`.
-
-Within one note table, no two properties may share a name, including properties that come from junction tables.
+Linking two note tables with a junction table gives a property to the notes on each side. The property is named after the reference column that points at the note on the other side. For example, suppose `todo_project` is also a note table. Then `todo_task_project(task, project)` gives tasks the property `project` and projects the property `task`. When a junction table links a note table to itself, each note gets two properties. For example, `todo_task_link(task, related)` gives every task the two properties `related` and `task`. `related` holds the tasks this task links to, and `task` the tasks that link to it.
 
 #### Duplicates
 
-Apart from property names, note.sql does not forbid duplicate data in columns other than the primary key. To forbid duplicates, add your own constraints. For example, add `UNIQUE` on `label` to forbid duplicate vocabulary, or a primary key of `(task, tag)` on a junction table so that a note carries each tag at most once.
+note.sql does not forbid duplicate data in columns other than the primary key. To forbid duplicates, add your own constraints. For example, add `UNIQUE` on `label` to forbid duplicate vocabulary, or a primary key of `(task, tag)` on a junction table so that a note carries each tag at most once.
 
 #### Other Tables
 
@@ -145,7 +146,7 @@ Any column, in any table, that references a note table or a choice table must de
 - its target, with `REFERENCES`
 - what should happen when the referenced row is deleted, with `ON DELETE` (`CASCADE`, `SET NULL`, `RESTRICT`, ...)
 
-Declaring the target lets even a tool unaware of the format find which columns are properties.
+Declaring the target lets even a tool unaware of the format find which columns hold choice and relation properties.
 
 ```sql
 -- Junction table: when a note or a tag is deleted, so is the link between them
@@ -203,7 +204,7 @@ Table names and view names must be prefixed with the format name. Because SQL id
 To keep names consistent, the following style is recommended.
 
 - The part after the prefix uses the singular form (e.g. `..._note`, `..._task`, `..._tag` — not `..._notes`).
-- A reference column's name becomes the property's name (Convention 2), so give it a plain name such as `status` rather than `status_id`, e.g. `status` on `todo_task`, or `task` and `tag` in the junction table `todo_task_tag`.
+- A choice or relation property is named after its reference column, as is (Convention 2). So give a reference column a plain name such as `status` rather than `status_id`, e.g. `status` on `todo_task` and `tag` in the junction table `todo_task_tag` (both become property names of tasks). Give the junction table's other column (`task`) a plain name in the same way.
 
 ### 8. Re-applicable format.sql
 
