@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS todo_task (
     body         TEXT NOT NULL,
     created_at   TEXT NOT NULL,
     updated_at   TEXT NOT NULL,
-    status_id    TEXT REFERENCES todo_status(id) ON DELETE SET NULL,
+    status       TEXT REFERENCES todo_status(id) ON DELETE SET NULL,
     due_at       TEXT,           -- UTC timestamp (Convention 4)
     completed_at TEXT            -- UTC timestamp (Convention 4)
 );
@@ -25,9 +25,9 @@ CREATE TABLE IF NOT EXISTS todo_tag (
 );
 
 CREATE TABLE IF NOT EXISTS todo_task_tag (
-    task_id TEXT NOT NULL REFERENCES todo_task(id) ON DELETE CASCADE,
-    tag_id  TEXT NOT NULL REFERENCES todo_tag(id)  ON DELETE CASCADE,
-    PRIMARY KEY (task_id, tag_id)
+    task TEXT NOT NULL REFERENCES todo_task(id) ON DELETE CASCADE,
+    tag  TEXT NOT NULL REFERENCES todo_tag(id)  ON DELETE CASCADE,
+    PRIMARY KEY (task, tag)
 );
 
 CREATE TABLE IF NOT EXISTS todo_meta (
@@ -42,7 +42,7 @@ DROP VIEW IF EXISTS todo_open_view;
 CREATE VIEW todo_open_view AS
 SELECT id, title, body, due_at, created_at, updated_at
 FROM todo_task
-WHERE status_id IS NULL OR status_id = 'open'
+WHERE status IS NULL OR status = 'open'
 ORDER BY due_at;
 
 -- Seed the format-defined status vocabulary. Fixed ids let the view filter on

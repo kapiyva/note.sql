@@ -18,9 +18,9 @@ CREATE TABLE IF NOT EXISTS diary_tag (
 );
 
 CREATE TABLE IF NOT EXISTS diary_entry_tag (
-    entry_id TEXT NOT NULL REFERENCES diary_entry(id) ON DELETE CASCADE,
-    tag_id   TEXT NOT NULL REFERENCES diary_tag(id)   ON DELETE CASCADE,
-    PRIMARY KEY (entry_id, tag_id)
+    entry TEXT NOT NULL REFERENCES diary_entry(id) ON DELETE CASCADE,
+    tag   TEXT NOT NULL REFERENCES diary_tag(id)   ON DELETE CASCADE,
+    PRIMARY KEY (entry, tag)
 );
 
 CREATE TABLE IF NOT EXISTS diary_meta (
