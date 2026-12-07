@@ -108,7 +108,7 @@ A table that matches the shapes of both a note table and a choice table is treat
 
 A choice or a relation is held in one of two ways. References are declared per Convention 3.
 
-- Single-value — the note table holds a reference column. Each note carries at most one value. Per Convention 5, the column is nullable or has a `DEFAULT`.
+- Single-value — the note table holds a reference column. Each note carries at most one value. The reference column must be nullable and must not have a `DEFAULT`; an unset value is always NULL. A default that points at a row would point at nothing once that row is deleted.
   e.g. on `todo_task`: `status TEXT REFERENCES todo_status(id) ON DELETE SET NULL`
 - Multi-value — a junction table holds one reference column to the note table and one to the target. Each note carries any number of values. For a relation, both reference columns may point at the same note table.
   e.g. `todo_task_tag(task, tag)`
