@@ -42,7 +42,7 @@ The data conventions apply to every note and property in a note.sql file.
 4. A single-value reference column is nullable and has no `DEFAULT` (Convention 2)
 5. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
 6. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
-7. On note tables, choice tables, and junction tables, a column not defined by note.sql is nullable or has a `DEFAULT` (Convention 5)
+7. A column added to a note table, choice table, or junction table, beyond the columns the conventions define, is nullable or has a `DEFAULT` (Convention 5)
 
 You may publish a format you create. A format you publish must satisfy the following published-format conventions in addition to the data conventions.
 
@@ -177,7 +177,7 @@ The width is fixed so that string order matches chronological order. In SQLite, 
 
 ### 5. Extensibility
 
-- On note tables, choice tables, and the junction tables of Convention 2, columns beyond those specified by note.sql must be nullable or carry a `DEFAULT`, so that a tool knowing only the note.sql-defined columns can still insert a valid row. A single-value reference column, however, must be nullable (Convention 2)
+- Note tables, choice tables, and junction tables may have columns beyond those defined in Conventions 1 and 2. Each added column must be nullable or carry a `DEFAULT`. Then a tool that knows only the columns the conventions define can still add rows. A single-value reference column, however, must be nullable (Convention 2)
 - Anything not defined by note.sql is up to you
 
 ---
