@@ -173,7 +173,9 @@ The width is fixed so that string order matches chronological order. In SQLite, 
 `created_at` and `updated_at` on note tables follow this convention too.
 
 - `created_at` is when the note was created.
-- `updated_at` is when the note's title, body, or property values (including multi-value choices and relations) last changed. Changing a vocabulary entry itself (such as a choice table's `label`) does not change `updated_at` on the notes that carry it.
+- `updated_at` is when the note's title, body, or property values (including multi-value choices and relations) last changed. This includes changes made through `ON DELETE` (Convention 3) when a referenced row is deleted. Changing the contents of a referenced row (such as a choice table's `label`) does not change `updated_at`, because the property value, the referenced `id`, stays the same.
+
+Whatever deletes a referenced row must also update `updated_at` on the notes that reference it. Those notes can be found from the `REFERENCES` declared under Convention 3.
 
 ### 5. Extensibility
 
