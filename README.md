@@ -42,13 +42,14 @@ The data conventions apply to every note and property in a note.sql file.
 4. A single-value reference column is nullable and has no `DEFAULT` (Convention 2)
 5. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
 6. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
-7. A column added to a note table, choice table, or junction table, beyond the columns the conventions define, is nullable or has a `DEFAULT` (Convention 5)
+7. Deleting a referenced row also updates `updated_at` on the notes that reference it (Convention 4)
+8. A column added to a note table, choice table, or junction table, beyond the columns the conventions define, is nullable or has a `DEFAULT` (Convention 5)
 
 You may publish a format you create. A format you publish must satisfy the following published-format conventions in addition to the data conventions.
 
-8. Has at least one note table (Convention 6)
-9. References only tables of the same format (Convention 6)
-10. Prefixes its table and view names with the format name (Convention 7)
+9. Has at least one note table (Convention 6)
+10. References only tables of the same format (Convention 6)
+11. Prefixes its table and view names with the format name (Convention 7)
 
 The smallest format satisfies the conventions with this single table.
 
