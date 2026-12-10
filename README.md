@@ -42,13 +42,14 @@ The data conventions apply to every note and property in a note.sql file.
 4. A single-value reference column is nullable and has no `DEFAULT` (Convention 2)
 5. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
 6. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
-7. A column added to a note table, choice table, or junction table, beyond the columns the conventions define, is nullable or has a `DEFAULT` (Convention 5)
+7. Deleting a referenced row also updates `updated_at` on the notes that reference it (Convention 4)
+8. A column added to a note table, choice table, or junction table, beyond the columns the conventions define, is nullable or has a `DEFAULT` (Convention 5)
 
 You may publish a format you create. A format you publish must satisfy the following published-format conventions in addition to the data conventions.
 
-8. Has at least one note table (Convention 6)
-9. References only tables of the same format (Convention 6)
-10. Prefixes its table and view names with the format name (Convention 7)
+9. Has at least one note table (Convention 6)
+10. References only tables of the same format (Convention 6)
+11. Prefixes its table and view names with the format name (Convention 7)
 
 The smallest format satisfies the conventions with this single table.
 
@@ -173,7 +174,9 @@ The width is fixed so that string order matches chronological order. In SQLite, 
 `created_at` and `updated_at` on note tables follow this convention too.
 
 - `created_at` is when the note was created.
-- `updated_at` is when the note's title, body, or property values (including multi-value choices and relations) last changed. Changing a vocabulary entry itself (such as a choice table's `label`) does not change `updated_at` on the notes that carry it.
+- `updated_at` is when the note's title, body, or property values (including multi-value choices and relations) last changed. This includes changes made through `ON DELETE` (Convention 3) when a referenced row is deleted. Changing the contents of a referenced row (such as a choice table's `label`) does not change `updated_at`, because the property value, the referenced `id`, stays the same.
+
+Whatever deletes a referenced row must also update `updated_at` on the notes that reference it. Those notes can be found from the `REFERENCES` declared under Convention 3.
 
 ### 5. Extensibility
 
