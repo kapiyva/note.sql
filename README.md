@@ -38,7 +38,7 @@ The data conventions apply to every note and property in a note.sql file.
 
 1. A note table has `id`, `title`, `body`, `created_at`, and `updated_at` (Convention 1)
 2. A choice table has `id` and `label` (Convention 2)
-3. Within one note table, no two properties share a name, including properties that come from junction tables (Convention 2)
+3. No two properties of the notes in one note table share a name, including properties recorded in junction tables (Convention 2)
 4. A single-value reference column is nullable and has no `DEFAULT` (Convention 2)
 5. A reference to a note or a choice declares `REFERENCES` and `ON DELETE` (Convention 3)
 6. A column holding a timestamp is named with the suffix `_at`, one holding a date with `_date`, and its value is stored in the fixed form (Convention 4)
@@ -85,7 +85,7 @@ How note tables are used is up to you. For Zettelkasten, for example, a single n
 
 ### 2. Properties
 
-Every item of a note other than `id`, `title`, `body`, `created_at`, and `updated_at` on the note table is a property. A property is one of three kinds:
+Every item of a note other than `id`, `title`, `body`, `created_at`, and `updated_at` is a property. A property is recorded either in a column of the note table or in a junction table, described below. It is one of three kinds:
 
 | Kind | How it is stored |
 |---|---|
@@ -122,7 +122,7 @@ A choice or a relation records its target in a column. This column is called a r
 
 A property's name is the name of the column that records it. For a value, that is its column; for a choice or a relation, its reference column. The name is used as is, without any change.
 
-Within one note table, no two properties may share a name, including properties that come from junction tables.
+No two properties of the notes in one note table may share a name, including properties recorded in junction tables.
 
 | Property | Column that gives the name | Example |
 |---|---|---|
