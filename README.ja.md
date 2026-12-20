@@ -54,7 +54,7 @@ SQLite はその SQL を、単一ファイルで完結し、あらゆる環境�
 
 ```sql
 CREATE TABLE IF NOT EXISTS basic_note (
-    id         TEXT PRIMARY KEY,
+    id         TEXT PRIMARY KEY NOT NULL,
     title      TEXT,
     body       TEXT NOT NULL,
     created_at TEXT NOT NULL,
@@ -71,12 +71,14 @@ CREATE TABLE IF NOT EXISTS basic_note (
 note.sql の中心概念はノートテーブルです。以下のカラムを少なくともすべて持つテーブルをノートテーブルと呼びます。
 
 ```sql
-id         TEXT PRIMARY KEY  -- UUID 推奨
-title      TEXT              -- nullable
+id         TEXT PRIMARY KEY NOT NULL  -- UUID 推奨
+title      TEXT                       -- nullable
 body       TEXT NOT NULL
-created_at TEXT NOT NULL     -- UTC 日時(規約4)
-updated_at TEXT NOT NULL     -- UTC 日時(規約4)
+created_at TEXT NOT NULL              -- UTC 日時(規約4)
+updated_at TEXT NOT NULL              -- UTC 日時(規約4)
 ```
+
+`id` に `NOT NULL` を付けるのは、SQLite の通常のテーブルでは、古い版との互換性のために、`PRIMARY KEY` のカラムにも NULL が入るためです。NULL の `id` の行は、ほかの行から参照できず、ツールからも指せません。
 
 `body` はノートの内容そのものであり、必須です。`title` は任意の見出しです。走り書き、日記、fleeting note など、多くのノートは本文だけで成立し、見出しを付けること自体がすべてのメソドロジーにあるとは限らない編集行為だからです。
 
@@ -97,8 +99,8 @@ updated_at TEXT NOT NULL     -- UTC 日時(規約4)
 選択肢テーブルは、値の語彙（タグ、ステータス、気分など）を表すテーブルです。以下のカラムを少なくともすべて持つテーブルを選択肢テーブルと呼びます。
 
 ```sql
-id    TEXT PRIMARY KEY  -- UUID 推奨
-label TEXT NOT NULL     -- 人間可読な表示値
+id    TEXT PRIMARY KEY NOT NULL  -- UUID 推奨
+label TEXT NOT NULL              -- 人間可読な表示値
 ```
 
 `label` は、そのフォーマットを知らないツールでも行に対して必ず表示できる、唯一の文字列（タグ名、ステータス名など）です。

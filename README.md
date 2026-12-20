@@ -54,7 +54,7 @@ The smallest format satisfies the conventions with this single table.
 
 ```sql
 CREATE TABLE IF NOT EXISTS basic_note (
-    id         TEXT PRIMARY KEY,
+    id         TEXT PRIMARY KEY NOT NULL,
     title      TEXT,
     body       TEXT NOT NULL,
     created_at TEXT NOT NULL,
@@ -71,12 +71,14 @@ CREATE TABLE IF NOT EXISTS basic_note (
 The central concept of note.sql is the note table. Any table that has at least the following columns is a note table.
 
 ```sql
-id         TEXT PRIMARY KEY  -- UUID recommended
-title      TEXT              -- nullable
+id         TEXT PRIMARY KEY NOT NULL  -- UUID recommended
+title      TEXT                       -- nullable
 body       TEXT NOT NULL
-created_at TEXT NOT NULL     -- UTC timestamp (Convention 4)
-updated_at TEXT NOT NULL     -- UTC timestamp (Convention 4)
+created_at TEXT NOT NULL              -- UTC timestamp (Convention 4)
+updated_at TEXT NOT NULL              -- UTC timestamp (Convention 4)
 ```
+
+`id` is declared `NOT NULL` because, in an ordinary SQLite table, a `PRIMARY KEY` column accepts NULL for compatibility with old versions. A row with a NULL `id` cannot be referenced by other rows, and no tool can point at it.
 
 `body` is the note's content and is required. `title` is an optional heading: many notes — quick captures, journal entries, fleeting notes — are body only, and giving a note a heading is itself an act of curation that not every methodology has.
 
@@ -97,8 +99,8 @@ Every item of a note other than `id`, `title`, `body`, `created_at`, and `update
 A choice table holds the vocabulary of values, such as tags, statuses, or moods. Any table that has at least the following columns is a choice table.
 
 ```sql
-id    TEXT PRIMARY KEY  -- UUID recommended
-label TEXT NOT NULL     -- human-readable display value
+id    TEXT PRIMARY KEY NOT NULL  -- UUID recommended
+label TEXT NOT NULL              -- human-readable display value
 ```
 
 `label` is the one string that even a tool unaware of the format can always show for the row (the tag text, a status name).
