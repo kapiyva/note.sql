@@ -78,8 +78,6 @@ created_at TEXT NOT NULL              -- UTC timestamp (Convention 4)
 updated_at TEXT NOT NULL              -- UTC timestamp (Convention 4)
 ```
 
-`id` is declared `NOT NULL` because, in an ordinary SQLite table, a `PRIMARY KEY` column accepts NULL for compatibility with old versions. A row with a NULL `id` cannot be referenced by other rows, and no tool can point at it.
-
 `body` is the note's content and is required. `title` is an optional heading: many notes — quick captures, journal entries, fleeting notes — are body only, and giving a note a heading is itself an act of curation that not every methodology has.
 
 How note tables are used is up to you. For Zettelkasten, for example, a single note table with links managed in a separate table is valid, as is a separate note table for each note type (literature note, permanent note, etc.).

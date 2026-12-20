@@ -78,8 +78,6 @@ created_at TEXT NOT NULL              -- UTC 日時(規約4)
 updated_at TEXT NOT NULL              -- UTC 日時(規約4)
 ```
 
-`id` に `NOT NULL` を付けるのは、SQLite の通常のテーブルでは、古い版との互換性のために、`PRIMARY KEY` のカラムにも NULL が入るためです。NULL の `id` の行は、ほかの行から参照できず、ツールからも指せません。
-
 `body` はノートの内容そのものであり、必須です。`title` は任意の見出しです。走り書き、日記、fleeting note など、多くのノートは本文だけで成立し、見出しを付けること自体がすべてのメソドロジーにあるとは限らない編集行為だからです。
 
 ノートテーブルをどう使うかは自由に決めてかまいません。たとえば Zettelkasten であれば、ノートテーブルを1つ持ちリンクを別テーブルで管理することも、種別（literature note / permanent note 等）ごとにノートテーブルを分けることも、どちらも規約を満たします。
