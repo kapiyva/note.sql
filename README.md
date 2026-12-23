@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS basic_note (
 
 ## Data Conventions
 
+Table and column names in these conventions are compared the way SQLite compares identifiers: ASCII letters are compared without regard to case, and other characters are compared as they are. This applies to the columns that note tables and choice tables must have, to the tables that references point at, to property names, and to the name endings of timestamp and date columns (Convention 4). For example, a table with the columns `ID`, `Title`, `Body`, `Created_At`, and `Updated_At` is a note table.
+
 ### 1. Note Table
 
 The central concept of note.sql is the note table. Any table that has at least the following columns is a note table.
