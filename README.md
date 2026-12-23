@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS basic_note (
 
 ## Data Conventions
 
-Table and column names in these conventions are compared the way SQLite compares identifiers: ASCII letters are compared without regard to case, and other characters are compared as they are. This applies to the columns that note tables and choice tables must have, to the tables that references point at, and to property names. For example, a table with the columns `ID`, `Title`, `Body`, `Created_At`, and `Updated_At` is a note table, and `É` and `é` are different names.
+Table and column names in these conventions are compared the way SQLite compares identifiers: ASCII letters are compared without regard to case, and other characters are compared as they are. This applies to the columns that note tables and choice tables must have, to the tables that references point at, to property names, and to the name endings of timestamp and date columns (Convention 4). For example, a table with the columns `ID`, `Title`, `Body`, `Created_At`, and `Updated_At` is a note table.
 
 ### 1. Note Table
 
@@ -124,8 +124,6 @@ A choice or a relation records its target in a column. This column is called a r
 A property's name is the name of the column that records it. For a value, that is its column; for a choice or a relation, its reference column. The name is used as is, without any change.
 
 No two properties of the notes in one note table may share a name, including properties recorded in junction tables.
-
-Names are compared as described at the start of the data conventions, so `Tag` and `tag` share a name.
 
 | Property | Column that gives the name | Example |
 |---|---|---|
