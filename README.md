@@ -131,7 +131,7 @@ No two properties of the notes in one note table may share a name, including pro
 | Single-value choice or relation | The reference column of the note table | `todo_task.status` → `status` |
 | Multi-value choice or relation | The reference column of the junction table that points at the other side (the choice or the other note) | `todo_task_tag.tag` → `tag` |
 
-Linking two note tables with a junction table gives a property to the notes on each side. The property is named after the reference column that points at the note on the other side. For example, suppose `todo_project` is also a note table. Then `todo_task_project(task, project)` gives tasks the property `project` and projects the property `task`. When a junction table links a note table to itself, each note gets two properties. For example, `todo_task_link(task, related)` gives every task the two properties `related` and `task`. `related` holds the tasks this task links to, and `task` the tasks that link to it.
+Linking two note tables with a junction table gives a property to the notes on each side. The property is named after the reference column that points at the note on the other side. For example, suppose `todo_project` is also a note table. Then `todo_task_project(task, project)` gives tasks the property `project` and projects the property `task`. When a junction table links a note table to itself, each note gets two properties. For example, suppose `todo_task_dependency(blocker, blocked)` records that `blocked` cannot start until `blocker` is done. Then every task has the two properties `blocker` and `blocked`. `blocker` holds the tasks to finish before this task, and `blocked` the tasks waiting for this task to be done.
 
 #### Duplicates
 
@@ -207,6 +207,7 @@ To keep names consistent, the following style is recommended.
 
 - The part after the prefix uses the singular form (e.g. `..._note`, `..._task`, `..._tag` — not `..._notes`).
 - A choice or relation property is named after its reference column, as is (Convention 2). So give a reference column a plain name such as `status` rather than `status_id`, e.g. `status` on `todo_task` and `tag` in the junction table `todo_task_tag` (both become property names of tasks). Give the junction table's other column (`task`) a plain name in the same way.
+- In a junction table that links two note tables, or a note table to itself, the names of both reference columns become property names (Convention 2). So give each one a name that tells the role of the note it points at, e.g. `task` and `project` in `todo_task_project`, or `blocker` and `blocked` in `todo_task_dependency`.
 
 ### 8. Re-applicable format.sql
 
