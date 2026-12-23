@@ -123,6 +123,8 @@ A property's name is the name of the column that records it. For a value, that i
 
 No two properties of the notes in one note table may share a name, including properties recorded in junction tables.
 
+Names are compared the way SQLite compares column names: ASCII letters are compared without regard to case, so `Tag` and `tag` share a name, and other characters are compared as they are, so `É` and `é` are different names.
+
 | Property | Column that gives the name | Example |
 |---|---|---|
 | Value | The column of the note table that records the value | `todo_task.due_at` → `due_at` |
