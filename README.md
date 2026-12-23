@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS basic_note (
 
 ## Data Conventions
 
+Table and column names in these conventions are compared the way SQLite compares identifiers: ASCII letters are compared without regard to case, and other characters are compared as they are. This applies to the columns that note tables and choice tables must have, to the tables that references point at, and to property names. For example, a table with the columns `ID`, `Title`, `Body`, `Created_At`, and `Updated_At` is a note table, and `É` and `é` are different names.
+
 ### 1. Note Table
 
 The central concept of note.sql is the note table. Any table that has at least the following columns is a note table.
@@ -123,7 +125,7 @@ A property's name is the name of the column that records it. For a value, that i
 
 No two properties of the notes in one note table may share a name, including properties recorded in junction tables.
 
-Names are compared the way SQLite compares column names: ASCII letters are compared without regard to case, so `Tag` and `tag` share a name, and other characters are compared as they are, so `É` and `é` are different names.
+Names are compared as described at the start of the data conventions, so `Tag` and `tag` share a name.
 
 | Property | Column that gives the name | Example |
 |---|---|---|
